@@ -116,7 +116,7 @@ export function partDetails(m, experiments = [], onExperiment, position) {
     el('h3', 'Status'),
     el('p', m.label, `state ${m.state}`),
     el('p', m.status),
-    el('p', `Checked ${CHECKED}`, 'small'),
+    el('p', `Checked ${m.checked ?? CHECKED}`, 'small'),
     ...(position ? [position] : []),
     facts(m),
     ...(m.note ? [el('p', m.note, 'small')] : []),

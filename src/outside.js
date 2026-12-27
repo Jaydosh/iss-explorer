@@ -1,6 +1,6 @@
 // Facts for docked spacecraft and everything outside the modules. Same rules as modules.js, but only
 // `purpose`, `state`, `label`, `status` and `sources` are required; leave out what no source gives.
-import { nasa, post, wiki, ELEMENTS, DLR, COOLING, REDOCK } from './modules.js';
+import { nasa, post, wiki, ELEMENTS, DLR, COOLING, REDOCK, REPAIR_CHECKED, SECOND_WALK, SECOND_WALK_TEXT } from './modules.js';
 
 const science = (page, title) => [`NASA Science: ${title}`, `https://science.nasa.gov/mission/${page}/`];
 const gunter = (page, title) => [`Gunter's Space Page: ${title}`, `https://space.skyrocket.de/doc_sdat/${page}.htm`];
@@ -16,7 +16,6 @@ const TRUSS = wiki('Integrated_Truss_Structure', 'Truss structure');
 const POWER = wiki('Electrical_system_of_the_International_Space_Station', 'Electrical system');
 const COOLING_PDF = ['NASA: Cooling system overview (PDF)', 'https://www.nasa.gov/wp-content/uploads/2021/02/473486main_iss_atcs_overview.pdf'];
 const SPACEWALK = post('12/24/astronauts-complete-first-spacewalk-for-thermal-repairs', 'Dec 24: First repair spacewalk');
-const NEXT_WALK = post('12/26/nasa-go-for-us-spacewalk-103-to-replace-pump-module', 'Dec 26: Next spacewalk');
 const SIX_SHIPS = post('12/01/cygnus-xl-installed-on-station-for-cargo-operations', 'Dec 1: Cygnus XL installed');
 const LAST_ARRAY = post('11/05/spacewalkers-install-final-roll-out-solar-array', 'Nov 5: Last roll-out array installed');
 const POWER_UP = post('11/06/spacewalk-cleanup-biomedical-science-and-maintenance-wrap-up-week', 'Nov 6: Power upgrade complete');
@@ -288,16 +287,18 @@ export const OUTSIDE = {
     launched: 'November 23, 2002', vehicle: 'Space Shuttle Endeavour, STS-113, with truss P1', location: 'Truss P1',
     size: 'Each 23.3 by 3.4 m (76.4 by 11.2 ft)', mass: 1123, note: 'The mass is for one radiator.',
     state: 'limited', label: 'Cooling loop stopped',
-    status: 'The pump for cooling Loop B, on this side of the station, failed on December 21, 2026. A first repair spacewalk took place on December 24. As of December 26, the next was planned for December 27.',
-    sources: [COOLING_PDF, COOLING, SPACEWALK, NEXT_WALK],
+    checked: REPAIR_CHECKED,
+    status: `The pump for cooling Loop B, on this side of the station, failed on December 21, 2026. A first repair spacewalk took place on December 24. ${SECOND_WALK_TEXT}`,
+    sources: [COOLING_PDF, COOLING, SPACEWALK, SECOND_WALK],
   },
   S1_Radiator: {
     purpose: 'Three folding radiators that cool the station. Ammonia carries heat from the modules out to them, and they can turn edge-on to the Sun.',
     launched: 'October 7, 2002', vehicle: 'Space Shuttle Atlantis, STS-112, with truss S1', location: 'Truss S1',
     size: 'Each 23.3 by 3.4 m (76.4 by 11.2 ft)', mass: 1123, note: 'The mass is for one radiator.',
     state: 'ok', label: 'In use',
-    status: 'The station has two outside cooling loops. The one that failed on December 21, 2026 is on the port side, and the other kept working.',
-    sources: [COOLING_PDF, COOLING],
+    checked: REPAIR_CHECKED,
+    status: 'The station has two outside cooling loops. The one that failed on December 21, 2026 is on the port side. NASA said on December 27 that this side, Loop A, was working normally.',
+    sources: [COOLING_PDF, COOLING, SECOND_WALK],
   },
 
   // ---------- Robotics ----------
@@ -341,14 +342,16 @@ export const OUTSIDE = {
   Truss_S1: {
     purpose: 'Backbone segment that holds the starboard radiators and the pump for one of the two outside cooling loops.',
     launched: 'October 7, 2002', vehicle: 'Space Shuttle Atlantis, STS-112', attached: 'October 10, 2002', builder: 'Boeing, for NASA', length: 13.7, diameter: 3.9, mass: 12598,
-    state: 'ok', label: 'In use', status: 'The cooling loop on this side kept working after the other one failed on December 21, 2026.', sources: [ELEMENTS, TRUSS, DLR, COOLING],
+    state: 'ok', label: 'In use', status: 'The cooling loop on this side kept working after the other one failed on December 21, 2026. NASA said on December 27 that it was working normally.', checked: REPAIR_CHECKED,
+    sources: [ELEMENTS, TRUSS, DLR, COOLING, SECOND_WALK],
   },
   Truss_P1: {
     purpose: 'Backbone segment that holds the port radiators and the pump for one of the two outside cooling loops.',
     launched: 'November 23, 2002', vehicle: 'Space Shuttle Endeavour, STS-113', attached: 'November 26, 2002', builder: 'Boeing, for NASA', length: 13.7, diameter: 3.9, mass: 12598,
     state: 'limited', label: 'Failed cooling pump under repair',
-    status: 'The pump here failed on December 21, 2026. On December 24, spacewalkers disconnected two of its four fluid lines and three of its five electrical connections. As of December 26, the next spacewalk was planned for December 27.',
-    sources: [ELEMENTS, TRUSS, DLR, COOLING, SPACEWALK, NEXT_WALK],
+    checked: REPAIR_CHECKED,
+    status: `The pump here failed on December 21, 2026. On December 24, spacewalkers disconnected two of its four fluid lines and three of its five electrical connections. ${SECOND_WALK_TEXT}`,
+    sources: [ELEMENTS, TRUSS, DLR, COOLING, SPACEWALK, SECOND_WALK],
   },
   Truss_S3: {
     purpose: 'Backbone segment with a large rotating joint that keeps the outer starboard solar wings facing the Sun. It also has mounts for AMS-02 and cargo platforms.',

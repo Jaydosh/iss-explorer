@@ -4,6 +4,7 @@
 // `state`: 'ok' = in normal use, 'limited' = partly out of use, 'unknown' = no recent report found.
 
 export const CHECKED = 'December 26, 2026';
+export const REPAIR_CHECKED = 'December 27, 2026'; // the cooling repair moves faster; panels about it set `checked` to this
 
 export const nasa = (page, title) => [`NASA: ${title}`, `https://www.nasa.gov/international-space-station/${page}/`];
 export const post = (path, title) => [`NASA, ${title}`, `https://www.nasa.gov/blogs/spacestation/2026/${path}/`];
@@ -12,6 +13,8 @@ export const wiki = (page, title) => [`Wikipedia: ${title}`, `https://en.wikiped
 export const ELEMENTS = nasa('international-space-station-assembly-elements', 'Assembly elements');
 export const DLR = ['DLR: Station data and modules', 'https://www.dlr.de/en/research-and-transfer/projects-and-missions/iss/data-and-modules'];
 export const COOLING = post('12/21/nasa-troubleshooting-space-station-thermal-system-issue', 'Dec 21: Cooling loop shutdown');
+export const SECOND_WALK = post('12/27/second-spacewalk-begins-to-replace-failed-pump-module', 'Dec 27: Second repair spacewalk begins');
+export const SECOND_WALK_TEXT = 'A second spacewalk began on December 27 to remove the failed pump and, if time allowed, install a spare. NASA had not yet reported the result when this was checked.';
 export const REDOCK = post('12/21/crew-redocks-dragon-spacecraft-to-different-station-port', 'Dec 21: Dragon changes ports');
 const DEC14 = post('12/14/biotechnology-spacewalk-gear-start-the-week-for-expedition-75', 'Dec 14: Crew work');
 const DEC23 = post('12/23/expedition-75-crew-prepares-for-christmas-eve-spacewalk', 'Dec 23: Crew work');
@@ -19,7 +22,7 @@ const IDA = ['NASA: Meet the International Docking Adapter', 'https://www.nasa.g
 const PMA_1997 = ['NASA release, 1997 (ScienceDaily): First mating adapter', 'https://www.sciencedaily.com/releases/1997/07/970728215505.htm'];
 const PMA_MASS = ['Station reference site: Mating adapters', 'https://rdataspace.github.io/station_iss/tech/pma-ida.html'];
 
-const COOLING_TEXT = 'One of the station\'s two external cooling loops shut down on December 21, 2026. NASA powered down nonessential equipment here to reduce heat. As of December 26 it had not said that equipment was back on.';
+const COOLING_TEXT = 'One of the station\'s two external cooling loops shut down on December 21, 2026. NASA powered down nonessential equipment here to reduce heat. As of December 27 it had not said that equipment was back on.';
 const COOLING_LABEL = 'In use, some equipment powered down';
 const PMA_NOTE = 'Length and widths are NASA\'s rounded 1997 figures. The mass comes from an unofficial reference site.';
 
@@ -51,7 +54,7 @@ export const MODULES = {
     attached: 'October 26, 2007, to Unity. Moved to Destiny on November 14, 2007', builder: 'Thales Alenia Space in Turin, Italy, for ESA and NASA',
     length: 6.7, diameter: 4.4, mass: 14787, volume: 70,
     note: 'Other sources list the mass as 13,608 to 14,300 kg.',
-    state: 'limited', label: COOLING_LABEL,
+    state: 'limited', label: COOLING_LABEL, checked: REPAIR_CHECKED,
     status: `${COOLING_TEXT} The Crew-13 Dragon is docked at the space-facing port, and the forward port is open for Starliner-1.`,
     sources: [nasa('harmony-module', 'Harmony'), wiki('Harmony_(ISS_module)', 'Harmony'), DLR, COOLING, REDOCK],
   },
@@ -60,7 +63,7 @@ export const MODULES = {
     launched: 'February 7, 2008', vehicle: 'Space Shuttle Atlantis, STS-122',
     attached: 'February 11, 2008, to Harmony', builder: 'EADS Astrium (now Airbus) in Bremen, Germany, and Thales Alenia Space in Turin, Italy, for ESA',
     length: 6.9, diameter: 4.5, mass: 10300, volume: 75,
-    state: 'limited', label: COOLING_LABEL,
+    state: 'limited', label: COOLING_LABEL, checked: REPAIR_CHECKED,
     status: `${COOLING_TEXT} Before the shutdown, crew serviced the Fluid Science Laboratory here on December 14.`,
     sources: [nasa('columbus-laboratory-module', 'Columbus'),
       ['ESA: Columbus laboratory', 'https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Columbus/Columbus_laboratory'],
@@ -72,7 +75,7 @@ export const MODULES = {
     attached: 'June 3, 2008, to Harmony', builder: 'Built in Japan for JAXA, the Japanese space agency',
     length: 11.2, diameter: 4.4, mass: 15900,
     note: 'JAXA lists the mass as 14.8 tonnes.',
-    state: 'limited', label: COOLING_LABEL,
+    state: 'limited', label: COOLING_LABEL, checked: REPAIR_CHECKED,
     status: `${COOLING_TEXT} Before the shutdown, crew worked on kidney cell research here on December 18.`,
     sources: [nasa('japanese-experiment-module-kibo', 'Kibo'),
       ['JAXA: Kibo Pressurized Module', 'https://iss.jaxa.jp/en/kibo/about/kibo/jpm/'],
@@ -137,10 +140,11 @@ export const MODULES = {
     length: 5.5, diameter: 4, mass: 9923, volume: 34,
     note: 'DLR and Wikipedia list the mass as 6,064 kg.',
     state: 'ok', label: 'In use',
-    status: 'Two astronauts left from here on December 24, 2026 to start replacing the failed cooling pump. As of December 26, the next spacewalk was planned for December 27.',
+    checked: REPAIR_CHECKED,
+    status: `Two astronauts left from here on December 24, 2026 to start replacing the failed cooling pump. ${SECOND_WALK_TEXT}`,
     sources: [nasa('quest-airlock', 'Quest'), wiki('Quest_Joint_Airlock', 'Quest'), DLR,
       post('12/24/astronauts-complete-first-spacewalk-for-thermal-repairs', 'Dec 24: Spacewalk'),
-      post('12/26/nasa-go-for-us-spacewalk-103-to-replace-pump-module', 'Dec 26: Next spacewalk')],
+      SECOND_WALK],
   },
   Bishop_Airlock: {
     purpose: 'The station\'s only commercial airlock. The robotic arm lifts the whole module off to release satellites, throw out trash or hold experiments in open space. People don\'t exit through it.',

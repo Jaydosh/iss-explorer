@@ -29,7 +29,8 @@ spacecraft, module status) is updated by hand.
 The info panels read from `src/modules.js` (modules and docking ports) and `src/outside.js` (docked
 spacecraft, experiments, solar wings, robots and the backbone): purpose, launch, size, builder,
 status and source links. Status goes out of date, so when you update one, change `CHECKED` at the
-top of `src/modules.js` too.
+top of `src/modules.js` too. If you recheck only some panels, give those a `checked` date of their own instead.
+The cooling repair has its own text and date there: `COOLING_TEXT`, `SECOND_WALK_TEXT` and `REPAIR_CHECKED`.
 A status is marked as a report, not a fact, when neither NASA nor Roscosmos has confirmed it.
 
 ## Experiments
