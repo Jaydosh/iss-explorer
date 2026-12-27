@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ISS Explorer</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="view" aria-label="3D model of the International Space Station"></canvas>
+
+    <aside id="sidebar">
+      <header>
+        <h1>ISS Explorer</h1>
+        <button id="toggle-list" type="button" aria-expanded="true" aria-controls="browse">Hide list</button>
+      </header>
+      <div id="browse">
+        <div id="tabs" role="group" aria-label="What to list">
+          <button id="tab-parts" type="button" aria-pressed="true">Parts</button>
+          <button id="tab-experiments" type="button" aria-pressed="false">Experiments</button>
+        </div>
+        <nav id="list" class="rows" aria-label="Station parts"></nav>
+        <section id="finder" aria-label="Experiments" hidden>
+          <div id="filters">
+            <input id="search" type="search" placeholder="Search, for example: plants" aria-label="Search experiments" autocomplete="off" />
+            <select id="topic" aria-label="Topic"><option value="">All topics</option></select>
+            <select id="sure" aria-label="How sure the location is">
+              <option value="">Any location</option>
+              <option value="confirmed">Location confirmed</option>
+              <option value="likely">Location likely</option>
+              <option value="unknown">Location unknown</option>
+            </select>
+            <p id="found" role="status"></p>
+          </div>
+          <div id="results" class="rows"></div>
+        </section>
+      </div>
+    </aside>
+
+    <section id="card" aria-label="Selection" hidden>
+      <header>
+        <div aria-live="polite">
+          <h2 id="card-name"></h2>
+          <p id="card-role"></p>
+          <p id="card-group"></p>
+        </div>
+        <button id="card-close" type="button">Clear</button>
+      </header>
+      <div id="card-details" tabindex="0" role="region" aria-label="Details"></div>
+    </section>
+
+    <div id="tip" hidden></div>
+    <button id="reset" type="button">Whole station</button>
+    <p id="help">Drag to rotate. Scroll to zoom. Right-drag to move. Click a part to select it.</p>
+
+    <div id="loading" role="status">
+      <p id="loading-text">Loading the station</p>
+      <progress id="loading-bar" max="1" value="0"></progress>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

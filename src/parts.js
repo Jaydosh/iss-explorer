@@ -1,0 +1,136 @@
+// Maps node names in NASA's model to the parts people can click.
+// A click selects the nearest mapped ancestor, so anything not listed here
+// (handrails, cameras, spare parts) counts as part of whatever it is attached to.
+
+export const GROUPS = [
+  {
+    title: 'US, European and Japanese modules',
+    parts: {
+      Node1: ['Unity', 'Connecting module'],
+      USLab: ['Destiny', 'US laboratory'],
+      Node2: ['Harmony', 'Connecting module and crew quarters'],
+      Columbus: ['Columbus', 'European laboratory'],
+      JEM_PM: ['Kibo laboratory', 'Japanese laboratory'],
+      JEM_PS: ['Kibo storage module', 'Japanese storage module'],
+      Node3: ['Tranquility', 'Life support and exercise'],
+      Cupola: ['Cupola', 'Seven-window observation module'],
+      PMM: ['Leonardo', 'Storage module'],
+      BEAM: ['BEAM', 'Expandable module used for storage'],
+      Airlock: ['Quest', 'Spacewalk airlock'],
+      Bishop_Airlock: ['Bishop', 'Commercial airlock for equipment'],
+    },
+  },
+  {
+    title: 'Russian modules',
+    parts: {
+      Zarya_FGB: ['Zarya', 'First module launched, now mostly storage'],
+      Zvezda_SM: ['Zvezda', 'Service module and living quarters'],
+      MLM: ['Nauka', 'Russian laboratory'],
+      Russian_RSNode_DockingModule: ['Prichal', 'Docking hub'],
+      MRM2: ['Poisk', 'Docking module and airlock'],
+      MRM1: ['Rassvet', 'Docking and storage module'],
+    },
+  },
+  {
+    title: 'Docked spacecraft',
+    parts: {
+      Ship_Dragon: ['Crew-13 Dragon', 'Crew ship at Harmony'],
+      Ship_Soyuz: ['Soyuz MS-29', 'Crew ship at Prichal'],
+      Ship_Cygnus: ['Cygnus XL', 'Cargo ship at Unity'],
+      Ship_Progress_95: ['Progress 95', 'Cargo ship at Zvezda'],
+      Ship_Progress_96: ['Progress 96', 'Cargo ship at Poisk'],
+      Ship_Progress_97: ['Progress 97', 'Cargo ship at Rassvet'],
+    },
+  },
+  {
+    title: 'Docking ports',
+    parts: {
+      IDA2: ['Docking adapter 2', 'Harmony forward port'],
+      IDA3: ['Docking adapter 3', 'Harmony space-facing port'],
+      PMA1: ['Mating adapter 1', 'Joins Unity to Zarya'],
+      PMA2: ['Mating adapter 2', 'Holds docking adapter 2'],
+      PMA3: ['Mating adapter 3', 'Holds docking adapter 3'],
+    },
+  },
+  {
+    title: 'Outside science',
+    parts: {
+      JEM_EF: ['Kibo outside platform', 'Open-air porch for experiments'],
+      Columbus_BARTOLOMEO: ['Bartolomeo', 'Commercial payload platform'],
+      AMS: ['AMS-02', 'Cosmic ray detector'],
+      Payload_NICER: ['NICER', 'X-ray telescope, retired'],
+      SAGE_NVP: ['SAGE III', 'Ozone and atmosphere monitor'],
+      Payload_EMIT: ['EMIT', 'Mineral dust mapper'],
+      Payload_CLARREO: ['CLARREO Pathfinder', 'Reflected sunlight monitor'],
+      Payload_TSIS: ['TSIS-1', 'Solar energy monitor'],
+      Payload_MUSES: ['MUSES', 'Earth-pointing instrument mount'],
+      Payload_MISSE_FF: ['MISSE-FF', 'Materials exposure facility'],
+      Payload_ASIM: ['ASIM', 'Thunderstorm observatory'],
+      Payload_ACES: ['ACES', 'Atomic clocks'],
+      Payload_STP_H10: ['STP-H10', 'US defense research payload'],
+      Payload_STP_H11: ['STP-H11', 'US defense research payload'],
+      JEM_EF_ECOSTRESS: ['ECOSTRESS', 'Plant heat and water monitor'],
+      JEM_EF_GEDI: ['GEDI', 'Forest-measuring laser'],
+      JEM_EF_OCO3: ['OCO-3', 'Carbon dioxide monitor'],
+      JEM_EF_CALET: ['CALET', 'Cosmic ray telescope'],
+      JEM_EF_MAXI: ['MAXI', 'All-sky X-ray monitor'],
+      JEM_EF_HISUI: ['HISUI', 'Hyperspectral Earth imager'],
+      JEM_EF_NREP: ['NREP', 'Commercial platform, retired'],
+      'STP-H8_Body': ['STP-H8', 'US defense research payload'],
+      'STP-H9': ['STP-H9', 'US defense research payload'],
+    },
+  },
+  {
+    title: 'Power and cooling',
+    parts: {
+      P4_Array_2A: ['Solar wing 2A', 'Port side'],
+      P4_Array_4A: ['Solar wing 4A', 'Port side'],
+      P6_2B_Array: ['Solar wing 2B', 'Port side'],
+      P6_4B_Array: ['Solar wing 4B', 'Port side'],
+      S4_Array_1A: ['Solar wing 1A', 'Starboard side'],
+      S4_Array_3A: ['Solar wing 3A', 'Starboard side'],
+      S6_1B_Array: ['Solar wing 1B', 'Starboard side'],
+      S6_3B_Array: ['Solar wing 3B', 'Starboard side'],
+      P1_Radiator: ['Port radiators', 'Shed heat into space'],
+      S1_Radiator: ['Starboard radiators', 'Shed heat into space'],
+    },
+  },
+  {
+    title: 'Robotics',
+    parts: {
+      SSRMS_Base: ['Canadarm2', 'Main robotic arm'],
+      SPDM_LEE_Base: ['Dextre', 'Two-armed repair robot'],
+      MT_Location: ['Mobile base', 'Rail cart that carries Canadarm2'],
+      JEM_SHY: ['Kibo arm', 'Japanese robotic arm'],
+    },
+  },
+  {
+    title: 'Backbone and spares',
+    parts: {
+      Truss_S0: ['Truss S0', 'Center of the backbone'],
+      Truss_S1: ['Truss S1', 'Starboard backbone'],
+      Truss_S3: ['Truss S3', 'Starboard backbone'],
+      Truss_S4: ['Truss S4', 'Starboard power segment'],
+      Truss_S5: ['Truss S5', 'Starboard spacer'],
+      Truss_S6: ['Truss S6', 'Starboard power segment'],
+      Truss_P1: ['Truss P1', 'Port backbone'],
+      Truss_P3: ['Truss P3', 'Port backbone'],
+      Truss_P4: ['Truss P4', 'Port power segment'],
+      Truss_P5: ['Truss P5', 'Port spacer'],
+      Truss_P6: ['Truss P6', 'Port power segment'],
+      Z1: ['Truss Z1', 'Gyroscopes and antennas'],
+      ELC_1: ['Logistics carrier 1', 'Spare parts and experiments'],
+      ELC_2: ['Logistics carrier 2', 'Spare parts and experiments'],
+      ELC_3: ['Logistics carrier 3', 'Spare parts and experiments'],
+      ELC_4: ['Logistics carrier 4', 'Spare parts and experiments'],
+      ESP1: ['Stowage platform 1', 'Spare parts'],
+      ESP2: ['Stowage platform 2', 'Spare parts'],
+      ESP3: ['Stowage platform 3', 'Spare parts'],
+    },
+  },
+];
+
+export const PARTS = new Map(
+  GROUPS.flatMap((g) =>
+    Object.entries(g.parts).map(([id, [name, role]]) => [id, { id, name, role, group: g.title }])),
+);
