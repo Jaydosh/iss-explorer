@@ -50,6 +50,23 @@ What the location labels mean:
 Limits: being on NASA's list means planned for this crew, not running today. The list has no Russian
 experiments, so only the few that NASA's posts describe are here.
 
+## Headline and moving panels
+
+Both work in the visitor's browser, so they stay current without a rebuild.
+
+- **Headline** (`src/headline.js`): the newest post from NASA's space station blog feed. It is hidden if the feed can't be reached.
+- **Solar wings and radiators** (`src/panels.js`): NASA's public live feed gives the angle of all 12 joints
+  (`src/telemetry.js`). When it is silent, the page estimates them, and it switches back by itself.
+  - Solar wings: turned to face the Sun, using the station's orbit (`src/orbit.js`, data from CelesTrak, or
+    wheretheiss.at if that fails). The main joints were within 3 degrees of NASA's own readings 90% of
+    the time in August 2025 (far off during occasional special manoeuvres). Single wings can be tens of degrees off, because NASA often turns them partly away on purpose.
+  - Radiators: the angle last reported, on December 11, 2026. Update `LAST_SEEN` and the two angles if a newer one is known.
+  - During the station's normal short gaps in contact, wings and radiators keep their last reading for up to two hours.
+- The feed has been down since about December 12, 2026. The switch was tested with a stand-in feed, not yet with NASA's.
+- What zero means for each joint comes from [NASA's TFAWS 2015 course](https://tfaws.nasa.gov/wp-content/uploads/TFAWS2015-SC-ISS-Payload-Thermal-Design.pdf)
+  (slides 32 to 34), and was checked against recorded readings.
+- The light on the model is fixed for a clear view. It does not show where the Sun is.
+
 ## Accuracy notes
 
 - NASA's web file is mirrored left to right. `scripts/build-model.mjs` corrects it.

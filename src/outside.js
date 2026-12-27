@@ -284,7 +284,7 @@ export const OUTSIDE = {
   S6_1B_Array: wing('1B', 'S6', 'March 15, 2009', 'Space Shuttle Discovery, STS-119', 'June 15, 2023'),
   S6_3B_Array: { ...wing('3B', 'S6', 'March 15, 2009', 'Space Shuttle Discovery, STS-119', 'November 5, 2026', [LAST_ARRAY]), note: COPIED_ARRAY },
   P1_Radiator: {
-    purpose: 'Three folding radiators that cool the station. Ammonia carries heat from the modules out to them, and they turn to stay edge-on to the Sun.',
+    purpose: 'Three folding radiators that cool the station. Ammonia carries heat from the modules out to them, and they can turn edge-on to the Sun.',
     launched: 'November 23, 2002', vehicle: 'Space Shuttle Endeavour, STS-113, with truss P1', location: 'Truss P1',
     size: 'Each 23.3 by 3.4 m (76.4 by 11.2 ft)', mass: 1123, note: 'The mass is for one radiator.',
     state: 'limited', label: 'Cooling loop stopped',
@@ -292,7 +292,7 @@ export const OUTSIDE = {
     sources: [COOLING_PDF, COOLING, SPACEWALK, NEXT_WALK],
   },
   S1_Radiator: {
-    purpose: 'Three folding radiators that cool the station. Ammonia carries heat from the modules out to them, and they turn to stay edge-on to the Sun.',
+    purpose: 'Three folding radiators that cool the station. Ammonia carries heat from the modules out to them, and they can turn edge-on to the Sun.',
     launched: 'October 7, 2002', vehicle: 'Space Shuttle Atlantis, STS-112, with truss S1', location: 'Truss S1',
     size: 'Each 23.3 by 3.4 m (76.4 by 11.2 ft)', mass: 1123, note: 'The mass is for one radiator.',
     state: 'ok', label: 'In use',

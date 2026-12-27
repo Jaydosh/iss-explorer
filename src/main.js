@@ -7,10 +7,13 @@ import { computeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { GROUPS, PARTS } from './parts.js';
 import { MODULES } from './modules.js';
 import { OUTSIDE } from './outside.js';
-import { partDetails, experimentDetails } from './panel.js';
+import { partDetails, experimentDetails, positionNow } from './panel.js';
 import { EXPERIMENTS, experimentsAt } from './experiments.js';
 import { buildFinder } from './finder.js';
 import { addMissingPieces } from './additions.js';
+import { createPanels } from './panels.js';
+import { getOrbit } from './orbit.js';
+import { latestHeadline } from './headline.js';
 
 const FACTS = { ...MODULES, ...OUTSIDE };
 
@@ -75,6 +78,7 @@ function fitDepthRange() {
 
 function tick(now) {
   requestAnimationFrame(tick);
+  panels.step(now);
   if (flight) {
     const t = THREE.MathUtils.clamp((now - flight.start) / flight.ms, 0, 1);
     const k = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
@@ -198,6 +202,7 @@ let hovered = null;
 let selected = null; // the part shown in the panel
 let lit = []; // parts glowing: the selected one, or everywhere the selected experiment is
 let finder;
+let panels; // solar wings and radiators
 let indexed = false; // true once every surface is indexed; finding the best angle is far too slow before that
 let flyWhenIndexed = false;
 
@@ -236,6 +241,55 @@ function setUpParts(root) {
       : list.reduce((box, m) => box.expandByObject(m), new THREE.Box3()));
   }
 }
+
+// The wings and radiators turn, so the boxes used to frame them have to follow.
+const movingBoxes = []; // [part id, its joint, its box relative to that joint]
+function rememberMovingBoxes() {
+  for (const [id, object] of partObjects) {
+    const joint = panels.jointOf(object)?.node;
+    if (joint) movingBoxes.push([id, joint, joint.matrixWorld.clone().invert(), partBoxes.get(id).clone()]);
+  }
+}
+function followPanels(settled) {
+  new THREE.Box3().setFromObject(station).getBoundingSphere(stationSphere);
+  if (settled) {
+    for (const [id, joint, back, box] of movingBoxes) {
+      partBoxes.get(id).copy(box).applyMatrix4(new THREE.Matrix4().multiplyMatrices(joint.matrixWorld, back));
+    }
+  }
+  draw();
+}
+
+const WINGS = {
+  live: 'Solar wings: live from NASA', recent: 'Solar wings: last NASA reading',
+  estimate: 'Solar wings: estimated from the Sun', none: 'Solar wings: position not available',
+};
+const positionBox = document.createElement('div'); // stays in the open panel, so it can change while you read
+function showPositions(state) {
+  $('wings').textContent = WINGS[state];
+  $('wings').hidden = false;
+  fillPosition();
+}
+function fillPosition() {
+  positionBox.replaceChildren(...positionNow(selected && panels?.explain(partObjects.get(selected))));
+}
+
+async function showHeadline() {
+  if (document.hidden && $('headline').textContent) return;
+  try {
+    const post = await latestHeadline(testSetting('news'));
+    if (!post) return;
+    $('headline').textContent = post.title;
+    $('headline').href = post.url;
+    $('headline-date').textContent = `NASA station blog, ${post.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`;
+    $('news').hidden = false;
+  } catch (error) {
+    console.info('No headline:', error.message); // the page works fine without it
+  }
+}
+
+// Lets tests on this computer stand in for the outside services. Not part of the published site.
+const testSetting = (name) => (import.meta.env.DEV && new URLSearchParams(location.search).get(name)) || undefined;
 
 // Long jobs are done in short slices, so the page keeps responding.
 const breathe = () => new Promise((resolve) => { setTimeout(resolve, 0); });
@@ -302,7 +356,8 @@ function select(id, { fly = false } = {}) {
   flyWhenIndexed = false;
   if (!id) { $('card').hidden = true; return; }
   const part = PARTS.get(id), facts = FACTS[id];
-  showCard(part.name, part.role, part.group, facts ? partDetails(facts, experimentsAt(id), (e) => selectExperiment(e, { fly: true })) : []);
+  showCard(part.name, part.role, part.group, facts ? partDetails(facts, experimentsAt(id), (e) => selectExperiment(e, { fly: true }), positionBox) : []);
+  fillPosition();
   const button = listButtons.get(id);
   button.setAttribute('aria-current', 'true');
   button.scrollIntoView({ block: 'nearest' });
@@ -437,6 +492,12 @@ async function load() {
   station.updateMatrixWorld(true);
   new THREE.Box3().setFromObject(station).getBoundingSphere(stationSphere);
   setUpParts(station);
+  const telemetry = testSetting('telemetry');
+  panels = createPanels(station, {
+    onMove: followPanels, onChange: showPositions,
+    telemetry: telemetry && { server: telemetry }, askOrbit, firstOrbit,
+  });
+  rememberMovingBoxes();
   await inSlices(texturesOf(pickable), (t) => renderer.initTexture(t), (share) => progress('Preparing surfaces', share));
   progress('Preparing lighting', 0);
   await breathe();
@@ -462,11 +523,17 @@ async function load() {
   flyWhenIndexed = false;
 }
 
+// The orbit service can take a few seconds, so ask while the station downloads.
+const orbitSource = testSetting('orbit');
+const askOrbit = () => getOrbit(orbitSource && [orbitSource]);
+const firstOrbit = askOrbit();
+showHeadline();
+setInterval(showHeadline, 3600000);
 load().catch((error) => {
   console.error(error);
   showProblem('The station model could not be loaded. Refresh this page to try again. If that doesn\'t help, run "npm run model" in the project folder.');
 });
 
 if (import.meta.env.DEV) {
-  window.iss = { THREE, scene, camera, controls, renderer, partObjects, partMeshes, select, selectExperiment, EXPERIMENTS, lit: () => lit, flyTo, boxOf, pick, PARTS, FACTS, freeSpace, draw, visibleShare, samplePoints, flightTarget: () => flight };
+  window.iss = { THREE, scene, camera, controls, renderer, partObjects, partMeshes, select, selectExperiment, EXPERIMENTS, lit: () => lit, flyTo, boxOf, pick, PARTS, FACTS, freeSpace, draw, visibleShare, samplePoints, flightTarget: () => flight, panels: () => panels, station: () => station };
 }

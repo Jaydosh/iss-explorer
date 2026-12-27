@@ -103,13 +103,21 @@ export function experimentDetails(e, { nameOf, stateOf, onPart }) {
   ];
 }
 
-export function partDetails(m, experiments = [], onExperiment) {
+// Where a turning part gets its angle from: [label, "ok" or "limited", explanation].
+export function positionNow(info) {
+  if (!info) return [];
+  const [label, state, why] = info;
+  return [el('h3', 'Position now'), el('p', label, `state ${state}`), el('p', why)];
+}
+
+export function partDetails(m, experiments = [], onExperiment, position) {
   return [
     el('p', m.purpose),
     el('h3', 'Status'),
     el('p', m.label, `state ${m.state}`),
     el('p', m.status),
     el('p', `Checked ${CHECKED}`, 'small'),
+    ...(position ? [position] : []),
     facts(m),
     ...(m.note ? [el('p', m.note, 'small')] : []),
     ...(experiments.length ? [experimentsHere(experiments, onExperiment)] : []),
