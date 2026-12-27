@@ -7,6 +7,7 @@ An interactive 3D model of the International Space Station.
 - `npm run build`: make the version to publish, in `dist/`
 - `npm run experiments`: get NASA's latest experiment list (a few seconds)
 - `npm run check`: make sure the experiment data is complete before publishing
+- `npm run places`: rebuild the place names from the Natural Earth maps
 - `npm run model`: rebuild the web model from NASA's original (about 2 minutes)
 
 `npm run model` needs NASA's original at `source/nasa-model/iss-igoal.glb`. It is too big for GitHub,
@@ -66,6 +67,18 @@ Both work in the visitor's browser, so they stay current without a rebuild.
 - What zero means for each joint comes from [NASA's TFAWS 2015 course](https://tfaws.nasa.gov/wp-content/uploads/TFAWS2015-SC-ISS-Payload-Thermal-Design.pdf)
   (slides 32 to 34), and was checked against recorded readings.
 - The light on the model is fixed for a clear view. It does not show where the Sun is.
+
+## Earth behind the station
+
+`src/earth.js` draws Earth at true scale, turned to where the station is now, on its own canvas under the
+station's. Position is within about 10 km and height within about 10 km of an independent tracker.
+
+- The picture is NASA's cloud-free Blue Marble (shaded relief and sea floor), from NASA GIBS: `public/earth/earth-8k.jpg`,
+  and `earth-4k.jpg` for phones. One pixel is about 5 km, so the ground looks soft when you look straight down.
+- The night side is dimmed, not black, so you can still see where the station is.
+- `src/places.js` names the country or sea below, using outlines from Natural Earth (public domain). They are coarse,
+  so names near borders and coasts can be off by tens of kilometres, and small islands are missing. The names and
+  borders are Natural Earth's.
 
 ## Accuracy notes
 

@@ -13,6 +13,8 @@
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: var(--text); }
 
+#earth { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
+#earth.shown { opacity: 1; }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 #view.over-part { cursor: pointer; }
 #view:active { cursor: grabbing; }
@@ -34,6 +36,7 @@ h1 { font-size: 17px; font-weight: 600; margin: 0; }
 #toggle-list { font-size: 13px; padding: 4px 10px; }
 #now p { margin: 0; padding: 0 16px 12px; font-size: 13px; }
 #now small { display: block; color: var(--muted); font-size: 12px; }
+#now #place { padding-bottom: 6px; }
 #now #wings { color: var(--muted); }
 #now a { color: var(--text); text-underline-offset: 3px; text-decoration-color: var(--muted); }
 #now a:hover { color: var(--accent); }
@@ -94,8 +97,11 @@ details.jumps ul { margin-top: 8px; font-size: inherit; }
   position: fixed; top: 0; left: 0; pointer-events: none; padding: 4px 10px; font-size: 14px; white-space: nowrap;
   background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
 }
-#reset { position: fixed; top: 16px; right: 16px; }
-#help { position: fixed; left: 322px; bottom: 16px; margin: 0; color: var(--muted); font-size: 13px; max-width: calc(100% - 680px); }
+#view-buttons { position: fixed; top: 16px; right: 16px; display: flex; gap: 8px; }
+#help {
+  position: fixed; left: 322px; bottom: 16px; margin: 0; padding: 8px 12px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px; color: var(--muted); font-size: 13px; max-width: calc(100% - 680px);
+}
 
 #loading {
   position: fixed; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 12px; background: var(--bg);
@@ -105,7 +111,7 @@ details.jumps ul { margin-top: 8px; font-size: inherit; }
 
 @media (max-width: 760px) {
   #sidebar { z-index: 1; left: 8px; top: 8px; width: min(290px, calc(100% - 160px)); max-height: calc(100% - 16px); }
-  #reset { top: 8px; right: 8px; }
+  #view-buttons { top: 8px; right: 8px; flex-direction: column-reverse; align-items: flex-end; }
   #card { left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 48%; }
   #card header { padding: 12px 16px; }
   #card-details { padding: 12px 16px; }

@@ -63,6 +63,7 @@ export function stationAt(orbit, time) {
   return {
     up: [cn * cu - sn * su * ci, sn * cu + cn * su * ci, su * si], // from Earth's centre to the station
     left: [sn * si, -cn * si, ci], // square to the orbit
+    distance: a * (1 - orbit.oval * Math.cos(m)), // km from Earth's centre
   };
 }
 
@@ -79,6 +80,31 @@ const LEAN = [0.997, 0.006, -0.068, -0.0345];
 function toBody([w, x, y, z], v) {
   const u = [-x, -y, -z], t = cross(u, v).map((c) => 2 * c), s = cross(u, t);
   return v.map((c, i) => c + w * t[i] + s[i]);
+}
+
+// The station's own forward, starboard and down.
+export function bodyAxes(orbit, time, lean = LEAN) {
+  const { up, left } = stationAt(orbit, time), down = up.map((c) => -c), right = left.map((c) => -c), ahead = cross(right, down);
+  const [w, ...rest] = lean, back = [w, ...rest.map((c) => -c)]; // from the station's axes to the orbit's
+  return [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((axis) => {
+    const [x, y, z] = toBody(back, axis);
+    return ahead.map((c, i) => c * x + right[i] * y + down[i] * z);
+  });
+}
+
+// How far Earth has turned, in radians.
+export const earthTurn = (time) => ((280.46061837 + 360.98564736629 * (time / DAY - 10957.5)) % 360) * RAD;
+
+// The spot under the station, for a map, with its height and whether the Sun shines on it.
+export function groundTrack(orbit, time) {
+  const { up, distance } = stationAt(orbit, time), sun = sunAt(time);
+  const turned = (Math.atan2(up[1], up[0]) - earthTurn(time)) / RAD;
+  const flat = Math.atan2(up[2], 0.99330562 * Math.hypot(up[0], up[1]));
+  const ground = EARTH_RADIUS * (1 - Math.sin(flat) ** 2 / 298.257);
+  return {
+    latitude: flat / RAD, longitude: ((turned % 360) + 540) % 360 - 180, height: distance - ground,
+    sunlit: dot(up, sun) > -Math.sqrt(1 - (EARTH_RADIUS / distance) ** 2),
+  };
 }
 
 // The Sun as seen from the station, in degrees. `around` turns about the long truss, from straight up

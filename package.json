@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "experiments": "node scripts/fetch-experiments.mjs",
     "check": "node scripts/check-data.mjs",
+    "places": "node scripts/build-places.mjs",
     "model": "node scripts/build-model.mjs"
   },
   "dependencies": {

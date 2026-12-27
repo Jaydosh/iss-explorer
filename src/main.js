@@ -12,7 +12,8 @@ import { EXPERIMENTS, experimentsAt } from './experiments.js';
 import { buildFinder } from './finder.js';
 import { addMissingPieces } from './additions.js';
 import { createPanels } from './panels.js';
-import { getOrbit } from './orbit.js';
+import { getOrbit, groundTrack } from './orbit.js';
+import { createEarth } from './earth.js';
 import { latestHeadline } from './headline.js';
 
 const FACTS = { ...MODULES, ...OUTSIDE };
@@ -31,7 +32,7 @@ function showProblem(message) {
 }
 function createRenderer() {
   try {
-    return new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    return new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch (error) {
     showProblem('This browser can\'t show 3D graphics right now. Turn on hardware acceleration in its settings and restart it, or try another browser.');
     throw error;
@@ -44,7 +45,6 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.9;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x07090c);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
@@ -64,6 +64,7 @@ controls.maxDistance = 400;
 let needsDraw = true;
 let flight = null;
 const draw = () => { needsDraw = true; };
+let drawBehind = () => {}; // draws Earth, once it is there
 controls.addEventListener('change', draw);
 controls.addEventListener('start', () => { flight = null; $('help').hidden = true; });
 
@@ -92,11 +93,13 @@ function tick(now) {
   }
   controls.enableDamping = !flight; // otherwise leftover spin from a drag bends the flight
   controls.update();
+  const moved = needsDraw;
   if (needsDraw) {
     needsDraw = false;
     fitDepthRange();
     renderer.render(scene, camera);
   }
+  drawBehind(now, moved);
 }
 
 // The part of the page left free by the list and the details panel, in pixels.
@@ -112,12 +115,14 @@ function freeSpace() {
 }
 // Centre the station in the free space, not behind the panels.
 const shift = new THREE.Vector2();
+let earth = null;
 function shiftView({ x, y }) {
   shift.set(x, y);
   camera.setViewOffset(innerWidth, innerHeight, x, y, innerWidth, innerHeight);
 }
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
+  earth?.resize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
   const free = freeSpace();
   if (flight) flight.toShift.copy(free.shift);
@@ -463,9 +468,59 @@ function showTab(experiments) {
 $('tab-parts').addEventListener('click', () => showTab(false));
 $('tab-experiments').addEventListener('click', () => showTab(true));
 
-const wholeStation = () => flyTo(new THREE.Box3().setFromObject(station), { direction: new THREE.Vector3(0.75, 0.5, 0.8) });
+const wholeStation = () => flyTo(new THREE.Box3().setFromObject(station), { direction: new THREE.Vector3(0.72, 0.7, 0.2) });
 $('reset').addEventListener('click', () => { select(null); wholeStation(); });
 $('card-close').addEventListener('click', () => select(null));
+
+// ---------- Earth ----------
+let orbit = null; // the newest orbit data
+let earthOn = true;
+try { earthOn = localStorage.getItem('iss-earth') !== 'off'; } catch { /* private browsing */ }
+
+async function startEarth() {
+  try {
+    earth = createEarth($('earth'));
+    resize();
+    await earth.load();
+  } catch (error) {
+    console.info('No Earth:', error.message); // the station works fine without it
+    earth = null;
+    return;
+  }
+  // The ground drifts by all the time, so draw it steadily, but gently.
+  const pause = matchMedia('(prefers-reduced-motion: reduce)').matches ? 2000 : 30;
+  let last = -Infinity;
+  drawBehind = (now, moved) => {
+    if (!earthOn || !orbit || (!moved && now - last < pause)) return;
+    last = now;
+    earth.draw(orbit, Date.now(), camera);
+  };
+  showEarth(earthOn);
+}
+function showEarth(on) {
+  earthOn = on;
+  const possible = !!orbit && !!earth?.ready;
+  $('earth').classList.toggle('shown', on && possible);
+  $('toggle-earth').hidden = !possible;
+  $('toggle-earth').textContent = on ? 'Hide Earth' : 'Show Earth';
+  draw();
+}
+$('toggle-earth').addEventListener('click', () => {
+  showEarth(!earthOn);
+  try { localStorage.setItem('iss-earth', earthOn ? 'on' : 'off'); } catch { /* private browsing */ }
+});
+
+let placeAt = null;
+async function tellPlace() {
+  if (document.hidden || !orbit) return;
+  placeAt ??= (await import('./places.js')).placeAt;
+  const { latitude, longitude, height, sunlit } = groundTrack(orbit, Date.now());
+  const place = placeAt(latitude, longitude);
+  const where = place ? `${place.near ? 'Near' : 'Over'} ${place.name}`
+    : `At ${Math.abs(latitude).toFixed(0)}°${latitude < 0 ? 'S' : 'N'} ${Math.abs(longitude).toFixed(0)}°${longitude < 0 ? 'W' : 'E'}`;
+  $('place').textContent = `${where}, about ${Math.round(height / 10) * 10} km up, in ${sunlit ? 'sunlight' : 'Earth\'s shadow'}`;
+  $('place').hidden = false;
+}
 
 // ---------- Load ----------
 function progress(text, share) {
@@ -519,14 +574,25 @@ async function load() {
   // Makes clicking fast. Until it is done, a click opens the panel and the camera follows later.
   await inSlices(pickable, (mesh) => mesh.geometry.computeBoundsTree());
   indexed = true;
+  startEarth();
   if (flyWhenIndexed) flyTo(boxOf(selected), { id: selected });
   flyWhenIndexed = false;
 }
 
 // The orbit service can take a few seconds, so ask while the station downloads.
 const orbitSource = testSetting('orbit');
-const askOrbit = () => getOrbit(orbitSource && [orbitSource]);
+async function askOrbit() {
+  const had = orbit;
+  orbit = await getOrbit(orbitSource && [orbitSource]) ?? orbit;
+  if (!had && orbit) { showEarth(earthOn); tellPlace().catch(console.info); }
+  if (!orbit) {
+    $('place').textContent = 'Earth not shown: the station\'s orbit couldn\'t be reached';
+    $('place').hidden = false;
+  }
+  return orbit;
+}
 const firstOrbit = askOrbit();
+setInterval(() => tellPlace().catch(console.info), 5000);
 showHeadline();
 setInterval(showHeadline, 3600000);
 load().catch((error) => {
@@ -535,5 +601,5 @@ load().catch((error) => {
 });
 
 if (import.meta.env.DEV) {
-  window.iss = { THREE, scene, camera, controls, renderer, partObjects, partMeshes, select, selectExperiment, EXPERIMENTS, lit: () => lit, flyTo, boxOf, pick, PARTS, FACTS, freeSpace, draw, visibleShare, samplePoints, flightTarget: () => flight, panels: () => panels, station: () => station };
+  window.iss = { THREE, scene, camera, controls, renderer, partObjects, partMeshes, select, selectExperiment, EXPERIMENTS, lit: () => lit, flyTo, boxOf, pick, PARTS, FACTS, freeSpace, draw, visibleShare, samplePoints, flightTarget: () => flight, panels: () => panels, station: () => station, earth: () => earth, orbit: () => orbit };
 }
