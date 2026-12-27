@@ -6,11 +6,22 @@ An interactive 3D model of the International Space Station.
 - `npm run dev`: run the site on this computer
 - `npm run build`: make the version to publish, in `dist/`
 - `npm run experiments`: get NASA's latest experiment list (a few seconds)
+- `npm run check`: make sure the experiment data is complete before publishing
 - `npm run model`: rebuild the web model from NASA's original (about 2 minutes)
 
 `npm run model` needs NASA's original at `source/nasa-model/iss-igoal.glb`. It is too big for GitHub,
 so download "International Space Station (ISS) (D) (IGOAL)" from https://github.com/nasa/NASA-3D-Resources.
 The finished web model, `public/models/iss.glb`, is part of this project.
+
+## Publishing and the weekly refresh
+
+The site is at https://jaydosh.github.io/iss-explorer/. `.github/workflows/site.yml` rebuilds it on GitHub
+after every change to `main`, and every Monday it also gets NASA's latest experiment list first.
+If NASA's service fails or `npm run check` finds a problem, nothing is published and the old site stays up.
+
+The refresh covers experiment names, topics, agencies and record dates. It saves its changes to GitHub, so
+run `git pull` before working on another copy. Everything else (plain names, places, latest news, docked
+spacecraft, module status) is updated by hand.
 
 ## Module facts
 

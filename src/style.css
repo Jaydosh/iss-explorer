@@ -42,8 +42,8 @@ h1 { font-size: 17px; font-weight: 600; margin: 0; }
   font: inherit; font-size: 14px; min-width: 0; color: var(--text); background: var(--bg);
   border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px;
 }
-#search, #found { grid-column: 1 / -1; }
-#found { margin: 0; color: var(--muted); font-size: 13px; }
+#search, #found, #updated { grid-column: 1 / -1; }
+#found, #updated { margin: 0; color: var(--muted); font-size: 13px; }
 .rows { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3a4350 transparent; padding: 0 8px 12px; border-top: 1px solid var(--line); }
 .rows small, .jumps small { display: block; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .rows h3 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 16px 8px 4px; }

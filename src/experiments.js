@@ -13,6 +13,7 @@ import { OUTSIDE } from './outside.js';
 import { PARTS } from './parts.js';
 
 export const CREW = nasaList.crew;
+const RESEARCHED_CREW = 75; // the crew aboard when the notes below were written
 export const POSTS_FROM = 'June 16, 2026'; // the first NASA post searched
 
 const WHY = {
@@ -430,15 +431,21 @@ const NOTES = {
 const longDate = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 const recordUrl = (id) => `https://www.nasa.gov/mission/station/research-explorer/investigation/?#id=${id}`;
 const post = (date) => ({ title: `NASA, ${POSTS[date][1]}`, url: `https://www.nasa.gov/blogs/spacestation/${POSTS[date][0]}/`, date: longDate(date) });
-const record = (id, entry) => ({ title: `NASA record: ${entry.code}`, url: recordUrl(id), date: `updated ${longDate(entry.updated)}` });
+// The entry can be missing: a record another entry relies on may have left NASA's list since.
+const record = (id, entry) => ({
+  title: entry ? `NASA record: ${entry.code}` : 'NASA record: related experiment', url: recordUrl(id),
+  date: entry?.updated ? `updated ${longDate(entry.updated)}` : entry ? 'no date given' : 'no longer on NASA\'s current list',
+});
+export const LIST_UPDATED = longDate(nasaList.fetched);
 
 // Modules where NASA powered down nonessential equipment when a cooling loop failed on December 21, 2026.
 const COOLED = ['Node2', 'Columbus', 'JEM_PM'];
 
-const ALL = { ...nasaList.list, ...NOT_LISTED };
+const ALL = { ...NOT_LISTED, ...nasaList.list };
+const hasRecord = (id) => /^\d+$/.test(id);
 
 function placeSource(id, { from, where }) {
-  if (!from) return ALL[id].updated ? record(id, ALL[id]) : null;
+  if (!from) return hasRecord(id) ? record(id, ALL[id]) : null;
   if (from === 'panel') {
     const [title, url] = OUTSIDE[where[0]].sources[0];
     return { title, url, date: `checked ${CHECKED}` };
@@ -456,9 +463,11 @@ export const EXPERIMENTS = new Map(Object.entries(ALL).map(([id, entry]) => {
     ...note, id, where,
     code: entry.code, title, topic: entry.topic, agency: entry.agency === 'ROSCOSMOS' ? 'Roscosmos' : entry.agency,
     listed: id in nasaList.list,
+    unlisted: CREW === RESEARCHED_CREW ? `It isn't on NASA's list for Expedition ${CREW}, but NASA's posts show this crew using it.`
+      : `NASA's posts showed Expedition ${RESEARCHED_CREW} using it. It isn't on the list for the current crew, Expedition ${CREW}.`,
     why: note.why ?? (POSTS[note.from] ? 'NASA\'s post names this place.' : note.from === 'panel' ? 'It is a well-known instrument with its own panel here.' : 'NASA\'s record names this place.'),
     placeSource: placeSource(id, note),
-    record: entry.updated ? record(id, entry) : null,
+    record: hasRecord(id) ? record(id, entry) : null,
     seen: note.seen ? post(note.seen) : null,
     paused: !note.ended && where.some((p) => COOLED.includes(p)) ? { title: COOLING[0], url: COOLING[1], date: 'December 21, 2026' } : null,
     text: [note.name, note.what, entry.code, title, entry.topic, entry.agency, ...where.map((p) => PARTS.get(p).name)].join(' ').toLowerCase(),

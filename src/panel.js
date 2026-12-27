@@ -98,7 +98,7 @@ export function experimentDetails(e, { nameOf, stateOf, onPart }) {
     el('h3', 'About'),
     about,
     el('p', e.listed ? `NASA lists it for Expedition ${CREW}, the current crew. That means planned for this crew, not always running today.`
-      : `It isn't on NASA's list for Expedition ${CREW}, but NASA's posts show this crew using it.`, 'small'),
+      : e.unlisted, 'small'),
     ...(e.record ? [dated(e.record)] : []),
   ];
 }

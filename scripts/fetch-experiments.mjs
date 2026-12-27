@@ -21,9 +21,9 @@ if (current.length < 100) throw new Error(`Only ${current.length} entries came b
 const list = Object.fromEntries(current.sort((a, b) => a.ID - b.ID).map((r) => [r.ID, {
   code: clean(r.Name),
   title: clean(r.Title),
-  topic: r.ProjectType === 'Facility' ? 'Research equipment' : r.CategoryName,
-  agency: r.SponsoringAgency.match(/\(([^)]+)\)$/)?.[1] ?? r.SponsoringAgency,
-  updated: r.LastModifiedDate.slice(0, 10),
+  topic: r.ProjectType === 'Facility' ? 'Research equipment' : r.CategoryName || 'Other',
+  agency: r.SponsoringAgency?.match(/\(([^)]+)\)$/)?.[1] ?? r.SponsoringAgency ?? '',
+  updated: r.LastModifiedDate?.slice(0, 10) ?? null,
 }]));
 
 const before = JSON.parse(await readFile(OUT, 'utf8').catch(() => '{"list":{}}')).list;

@@ -1,0 +1,58 @@
+# Publishes the site after every change to main, and refreshes NASA's experiment list once a week.
+name: Site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 9 * * 1' # Mondays, 09:17 UTC
+  workflow_dispatch: # the "Run workflow" button, which also refreshes the list
+
+# One at a time, so two runs never publish over each other.
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # to save the refreshed list
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Get NASA's latest list
+        if: github.event_name != 'push'
+        run: npm run experiments || (sleep 60 && npm run experiments)
+      - run: npm run check
+      - run: npm run build -- --base=/iss-explorer/
+      - name: Save the refreshed list
+        if: github.event_name != 'push'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/nasa-list.json
+          git diff --cached --quiet || git commit -m "Refresh NASA's experiment list"
+          git push
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5

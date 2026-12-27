@@ -1,5 +1,5 @@
 // The searchable experiment list in the sidebar.
-import { EXPERIMENTS, CREW } from './experiments.js';
+import { EXPERIMENTS, CREW, LIST_UPDATED } from './experiments.js';
 import { PARTS } from './parts.js';
 import { el } from './panel.js';
 
@@ -10,6 +10,7 @@ export function buildFinder({ onPick, onHover }) {
   const all = [...EXPERIMENTS.values()].sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
   const topics = [...new Set(all.map((e) => e.topic))].sort();
   $('topic').append(...topics.map((t) => new Option(t, t)));
+  $('updated').textContent = `NASA's list, updated ${LIST_UPDATED}`;
   let current = null;
 
   function row(e, place) {
