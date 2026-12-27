@@ -17,7 +17,7 @@ The finished web model, `public/models/iss.glb`, is part of this project.
 
 The site is at https://jaydosh.github.io/iss-explorer/. `.github/workflows/site.yml` rebuilds it on GitHub
 after every change to `main`, and every Monday it also gets NASA's latest experiment list first.
-If NASA's service fails or `npm run check` finds a problem, nothing is published and the old site stays up.
+If NASA's service can't be reached (it tries several times, and again six hours later) or `npm run check` finds a problem, nothing is published and the old site stays up.
 
 The refresh covers experiment names, topics, agencies and record dates. It saves its changes to GitHub, so
 run `git pull` before working on another copy. Everything else (plain names, places, latest news, docked

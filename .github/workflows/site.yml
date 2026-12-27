@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 9 * * 1' # Mondays, 09:17 UTC
+    - cron: '17 9,15 * * 1' # Mondays, 09:17 UTC, and 15:17 in case NASA could not be reached the first time
   workflow_dispatch: # the "Run workflow" button, which also refreshes the list
 
 # One at a time, so two runs never publish over each other.
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: write # to save the refreshed list
     steps:
@@ -28,7 +28,9 @@ jobs:
       - run: npm ci
       - name: Get NASA's latest list
         if: github.event_name != 'push'
-        run: npm run experiments || (sleep 60 && npm run experiments)
+        run: | # a connection to NASA fails now and then, so try up to four times
+          for try in 1 2 3; do npm run experiments && exit 0; sleep 60; done
+          npm run experiments
       - run: npm run check
       - run: npm run build -- --base=/iss-explorer/
       - name: Save the refreshed list
